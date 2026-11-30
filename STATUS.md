@@ -3,13 +3,13 @@
 **Surface:** `cios.iai.one`  
 **Role:** Enterprise intelligence product  
 **Updated:** 2026-12-01  
-**Verdict:** R1 **LIVE** baseline `main@2c743d4` (merge [PR #5](https://github.com/tranhatam-collab/cios.iai.one/pull/5) dưới GO go-live plan 2026-12-01) — Workers+Pages account `f3f9…`; CD run [46495481891](https://github.com/tranhatam-collab/cios.iai.one/actions/runs/46495481891) success sau Environment `production` approval. Ecosystem `*.iai.one` vẫn chưa GO toàn hệ. R2 ngoài scope.
+**Verdict:** R1 **LIVE** baseline `main@9df5993` (loop tick2: Dependabot #6 + undici/sharp [PR #9](https://github.com/tranhatam-collab/cios.iai.one/pull/9); Pages alerts ON) — Workers+Pages account `f3f9…`; CD [46505179569](https://github.com/tranhatam-collab/cios.iai.one/actions/runs/46505179569) success sau Environment `production` approval. Ecosystem `*.iai.one` vẫn chưa GO toàn hệ. R2 ngoài scope.
 
-**Baseline đang chạy production:** `main@2c743d4` — CI/CD [46495481891](https://github.com/tranhatam-collab/cios.iai.one/actions/runs/46495481891): build-test ✓, E2E ✓, Deploy Workers ✓, Deploy Pages ✓, Smoke Workers ✓, Smoke Pages ✓  
-**Worker active version:** `b0dc1a1a-e7ac-4415-97c3-b356b59c820d` — deploy từ `2c743d4` (CI 2026-11-30T19:39:37Z; `/v1/meta` `release.commit` = `2c743d4…`)  
-**Pages deployment:** `https://57368d59.cios-iai-one-3ai.pages.dev` → `https://cios.iai.one` (`version.json` `commit` = `2c743d4…`, `generatedAt` 2026-11-30T19:39:29Z)  
-**Baseline trước (rollback anchor):** `main@af33c10` — Worker `a755778b-318f-41af-b663-77829746af07`, Pages `https://4492c13e.cios-iai-one-3ai.pages.dev`  
-_Checked 2026-11-30T19:40:33Z (chỉ đọc): `/v1/meta` commit = `2c743d44ebe20acf2ec157c3a46d16eb6b57ffdb`; `version.json` cùng commit; health 200; product GETs 401 unauth; CORS allow `cios.iai.one`, deny `cios-iai-one.pages.dev` + `evil.example`; homepage brand OK / no Day 7; `/app/` 200. Stack `93112cc` CIOS đã xóa (Worker 1042/404, Pages 1016/530)._
+**Baseline đang chạy production:** `main@9df5993` — CI/CD [46505179569](https://github.com/tranhatam-collab/cios.iai.one/actions/runs/46505179569): build-test ✓, E2E ✓, Deploy Workers ✓, Deploy Pages ✓, Smoke Workers ✓, Smoke Pages ✓  
+**Worker active version:** `e383fef7-9d1b-48a8-a216-b7180354498f` (deployment `ecffb927…` 2026-11-30T20:22:21Z) — `/v1/meta` commit `9df599348b6eb6b9667abf0a91aa5bceaa5f52c7`  
+**Pages:** `https://cios.iai.one` (`version.json` `commit` = `9df5993…`, `generatedAt` 2026-11-30T20:22:06Z)  
+**Baseline trước (rollback anchor):** `main@a5299ba` (Dependabot #6) / trước đó `bc947499` (C3-04/05) / `2c743d4` (PR #5)  
+_Checked 2026-11-30T20:22Z: `/v1/meta` + `version.json` commit-match `9df5993…`; Dependabot open alerts = 0; Pages `pages_event_alert` policies `6c4315a3…` (FAILED) + `61b7bdc9…` (SUCCESS)._
 
 ## Founder decisions
 
@@ -21,6 +21,7 @@ _Checked 2026-11-30T19:40:33Z (chỉ đọc): `/v1/meta` commit = `2c743d44ebe20
 | 2026-10-28 | Duyệt các mục ops còn mở: restore cutover drill, rollback drill, kiểm alerts, dọn stack `93112cc…` | Drill chạy trên tài nguyên cách ly hoặc version giống hệt production; xóa dữ liệu stack cũ do Founder thực hiện (xem _Open_). |
 | 2026-11-06 | **GO** baseline `1ce53dd` (R1 surface, không gồm R2) | Founder xác nhận trong chat ("go -all", rồi "GO, merge PR #4") sau audit độc lập. Merge [PR #4](https://github.com/tranhatam-collab/cios.iai.one/pull/4) → `af33c10`; deploy thành công 2026-11-12 (run 42222397302 attempt 4). |
 | 2026-12-01 | **GO** baseline PR #5 / `2c743d4` (go-live ops + E2E gate; không R2) | Implement kế hoạch go-live: Environment `production`, xóa stack `93112cc`, Workers alert, merge [PR #5](https://github.com/tranhatam-collab/cios.iai.one/pull/5), approve deploy, CD [46495481891](https://github.com/tranhatam-collab/cios.iai.one/actions/runs/46495481891) success. |
+| 2026-12-01 | Loop tick2 release `9df5993` (deps + Pages alerts; không R2) | Merge Dependabot [#6](https://github.com/tranhatam-collab/cios.iai.one/pull/6) + [#9](https://github.com/tranhatam-collab/cios.iai.one/pull/9) (undici/sharp overrides); Pages `pages_event_alert` FAIL/SUCCESS policies; CD [46505179569](https://github.com/tranhatam-collab/cios.iai.one/actions/runs/46505179569); Dependabot open = 0. |
 
 ## Canonical API
 
@@ -81,7 +82,7 @@ GitHub Actions: `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` + `SMOKE_WORKER
 - Restore cutover drill, cách ly (2026-10-27T17:04–17:07Z): export production (sha256 `d9879896…` như drill trên → dữ liệu không đổi) → D1 `cios-drill-20261028` (`3cdee646…`) → khớp 11 bảng, 6 index, số dòng 12/12 bảng. Thử `time-travel restore`: xóa `api_events` + tạo bảng lạ → restore về bookmark trước đó (3 s) → khớp lại export. Worker cách ly `cios-drill-restore-api` (code `c0b350f`, secret ngẫu nhiên) trên DB restore: smoke `--read-only` và `--strict` exit 0; API đọc đúng dữ liệu restore (`/v1/crm/organizations` 3, `/v1/governance/audit` gồm 19 log cũ, compliance/review 1). Export → Worker healthy: 2 phút 02 giây (gồm bước thử time-travel). Worker, D1 drill và file đã xóa 17:07Z
 - Rollback drill production (2026-10-27T17:08–17:10Z): `versions upload` build `c0b350f` → `5e800ba8-bd05-4621-8e98-a607f3f33800` (tag `rollback-drill-20261028`; etag `8827ff55…`, compatibility date và bindings giống hệt `fd561a4d`, secret kế thừa) → smoke preview URL → `versions deploy 5e800ba8@100` → smoke production → `wrangler rollback fd561a4d` (3 s) → active `fd561a4d` 100%; smoke Workers + Pages exit 0, `/v1/system/health` 200, D1 `write_queries_24h` giữ 8. `5e800ba8` còn trong version history, không nhận traffic
 - Logs: `[observability] enabled = true`
-- Alerts (account `f3f9…`, 2026-11-30): policy **CIOS Workers real-time issues** `32e65cfd66234c14b3b9a7a28d03442d` (`workers_observability_real_time_issue` → email `tranhatam@gmail.com`). Pages `pages_event_alert` còn BLOCKED (API từ chối filter `environment`/`event` enum; cần chỉnh trên dashboard). Policy test endpoint trả HTTP 500 — chưa có probe email thành công
+- Alerts (account `f3f9…`, 2026-11-30→12-01): Workers **CIOS Workers real-time issues** `32e65cfd66234c14b3b9a7a28d03442d`. Pages `pages_event_alert` ON: FAIL `6c4315a3bbd04b0496b0386546bc5671` + SUCCESS `61b7bdc94e9b47a2ac3a3a61d5a4ccf2` (`environment=ENVIRONMENT_PRODUCTION`, project `35a305fa…` → email `tranhatam@gmail.com`). Policy test endpoint vẫn HTTP 500 — chưa có probe email thành công
 - Bindings live (baseline `af33c10` / Worker `a755778b…`): `JWT_SECRET`, `FLOW_WEBHOOK_SECRET` (secret), `CIOS_DB` (D1); không có `ALLOW_DEMO_SEED` / `AUTH_DEMO_PASSWORD` → demo seed tắt
 - GitHub Environment **`production`**: required reviewer `tranhatam-collab`, branch policy `main` only (tạo 2026-11-30). Deploy jobs trên PR #5 gắn `environment: production`
 
@@ -93,7 +94,8 @@ GitHub Actions: `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` + `SMOKE_WORKER
 - [x] D1 restore drill (export → import D1 tạm, 2026-10-27; khớp bảng/dòng, round-trip byte-identical)
 - [x] Restore cutover drill cách ly + thử `time-travel restore` (2026-10-27T17:04Z)
 - [x] Rollback drill production với version giống hệt (2026-10-27T17:09Z; rollback 3 s)
-- [x] Alerts Workers: policy `32e65cfd…` (`workers_observability_real_time_issue` → `tranhatam@gmail.com`, 2026-11-30). Pages `pages_event_alert` còn BLOCKED (filter enum API); test policy HTTP 500
+- [x] Alerts Workers: policy `32e65cfd…` (`workers_observability_real_time_issue` → `tranhatam@gmail.com`, 2026-11-30)
+- [x] Pages `pages_event_alert` FAIL+SUCCESS (`6c4315a3…` / `61b7bdc9…`, env `ENVIRONMENT_PRODUCTION`, 2026-12-01). Policy test endpoint vẫn HTTP 500 (probe email chưa xác minh)
 - [x] Gỡ `cios-iai-one.pages.dev` / `*.cios-iai-one.pages.dev` khỏi CORS — live trên `af33c10`
 - [x] Dọn stack CIOS cũ `93112cc…` — Worker + Pages + D1 `5ccf0c5b…` đã DELETE 2026-11-30; backup SQL giữ local
 - [x] **Chặn CI** (billing) đã gỡ 2026-11-12
@@ -101,10 +103,9 @@ GitHub Actions: `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` + `SMOKE_WORKER
 - [x] **Dev loop / PR #5** — merged `2c743d4` 2026-11-30; CD xanh; live commit khớp; Environment approval đã dùng
 - [x] C3-04/05 (loop tick 2026-12-01): `sales_rep` → observer (không write demo); `/v1/simulations/run` + `/v1/governance/approvals` → **501** NOT_IMPLEMENTED (không fake success); e2e:local 107/107
 - [x] Gate local hermetic (C3-02): `tests/setup.ts` buộc `DATABASE_URL` disabled trừ `CIOS_TEST_USE_DB=1`
-- [x] Cổng GO deploy: GitHub Environment `production` + required reviewer + branch `main`; `paths-ignore` docs; Dependabot #2/#3 đã đóng
-- [ ] Dependency alerts trên `main` (~64 theo GitHub remote notice 2026-11-30) — theo dõi Dependabot mới; API alerts 403 với token agent
+- [x] Cổng GO deploy: GitHub Environment `production` + required reviewer + branch `main`; `paths-ignore` docs; Dependabot #2/#3/#6 đóng; #9 undici/sharp overrides; open Dependabot alerts = **0** (2026-12-01)
 - [x] Dọn iCloud `* 2` duplicates; runbook health URL production
-- [ ] Verify AIAgent với `AIAGENT_API_KEY` (R2 backlog)
-- [ ] Stripe / Google OAuth / SSE (R2 backlog)
-- [ ] Pages `pages_event_alert` filter enum (dashboard) + probe email policy test
+- [ ] Verify AIAgent với `AIAGENT_API_KEY` (R2 backlog — cần secret Founder)
+- [ ] Stripe / Google OAuth / SSE (R2 backlog — cần secret Founder)
 - [ ] Rate-limit multi-isolate (KV/DO) — R2/debt
+- [ ] Probe email cho alert policies (CF policy test HTTP 500 — dashboard)
