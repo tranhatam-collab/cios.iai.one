@@ -99,8 +99,8 @@ GitHub Actions: `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` + `SMOKE_WORKER
 - [x] **Chặn CI** (billing) đã gỡ 2026-11-12
 - [x] **Chặn deploy** (CF token) đã gỡ 2026-11-12; Durable API token trên Actions
 - [x] **Dev loop / PR #5** — merged `2c743d4` 2026-11-30; CD xanh; live commit khớp; Environment approval đã dùng
-- [ ] Quyết chính sách (C3-04, C3-05): register `operator` + stub simulations/approvals `approved:true` — backlog R2 / product
-- [ ] Gate local có thể đỏ khi máy có Postgres (C3-02); CI GitHub không bị ảnh hưởng
+- [x] C3-04/05 (loop tick 2026-12-01): `sales_rep` → observer (không write demo); `/v1/simulations/run` + `/v1/governance/approvals` → **501** NOT_IMPLEMENTED (không fake success); e2e:local 107/107
+- [x] Gate local hermetic (C3-02): `tests/setup.ts` buộc `DATABASE_URL` disabled trừ `CIOS_TEST_USE_DB=1`
 - [x] Cổng GO deploy: GitHub Environment `production` + required reviewer + branch `main`; `paths-ignore` docs; Dependabot #2/#3 đã đóng
 - [ ] Dependency alerts trên `main` (~64 theo GitHub remote notice 2026-11-30) — theo dõi Dependabot mới; API alerts 403 với token agent
 - [x] Dọn iCloud `* 2` duplicates; runbook health URL production
