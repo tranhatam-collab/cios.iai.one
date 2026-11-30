@@ -40,7 +40,9 @@ function normalizeRole(roleLike: string | undefined): Role {
 
   if (role === "owner" || role === "admin") return "root";
   if (role === "compliance_admin" || role === "sales_manager") return "governor";
-  if (role === "sales_rep" || role === "analyst" || role === "reviewer") return "operator";
+  // Open-register assigns sales_rep; keep that read-only (observer), not operator write on shared demo.
+  if (role === "sales_rep") return "observer";
+  if (role === "analyst" || role === "reviewer") return "operator";
   return "observer";
 }
 

@@ -4,9 +4,7 @@ import {
   validateEventSearchFilters,
   validateFlowCallbackPayload,
   validateFlowDispatchPayload,
-  validateGovernanceApprovalPayload,
-  validateIngestPayload,
-  validateSimulationRunPayload
+  validateIngestPayload
 } from "./lib/contracts";
 import { fail, makeTraceId, ok } from "./lib/envelope";
 import { listAudit, writeAudit } from "./lib/audit";
@@ -323,35 +321,18 @@ async function handleRequest(request: Request, env: WorkerEnv): Promise<Response
       if (auth instanceof Response) return auth;
       const rate = enforceRateLimit(`${path}:${auth.subject}:${auth.role}`, 20, 60_000, traceId);
       if (rate instanceof Response) return rate;
-      const parsed = await parseJsonBody<Record<string, unknown>>(
-        request,
-        ["scenario_name", "base_state_ref", "input_parameters", "time_horizon"],
-        traceId
-      );
-      if ("response" in parsed) return parsed.response;
-      const validated = validateSimulationRunPayload(parsed.value, traceId);
-      if ("response" in validated) return validated.response;
+      // R2: do not pretend the simulator ran. Auth + rate-limit still apply.
       await writeAudit({
         at: new Date().toISOString(),
         route: path,
         action: "simulation_run",
         actor: auth.subject,
         role: auth.role,
-        result: "success",
-        // The run is only validated and queued; nothing executes yet (see meta.status "stubbed").
-        details: { stubbed: true },
+        result: "failed",
+        details: { not_implemented: true },
         traceId
       }, env);
-      return ok(
-        {
-          simulation_id: crypto.randomUUID(),
-          status: "queued",
-          scenario_name: validated.value.scenarioName,
-          base_state_ref: validated.value.baseStateRef
-        },
-        { phase: "workers-contract", status: "stubbed" },
-        traceId
-      );
+      return handleNotImplemented(path, traceId);
     }
 
     if (method === "POST" && path === "/v1/governance/approvals") {
@@ -359,35 +340,18 @@ async function handleRequest(request: Request, env: WorkerEnv): Promise<Response
       if (auth instanceof Response) return auth;
       const rate = enforceRateLimit(`${path}:${auth.subject}:${auth.role}`, 10, 60_000, traceId);
       if (rate instanceof Response) return rate;
-      const parsed = await parseJsonBody<Record<string, unknown>>(
-        request,
-        ["request_id", "decision", "reason"],
-        traceId
-      );
-      if ("response" in parsed) return parsed.response;
-      const validated = validateGovernanceApprovalPayload(parsed.value, traceId);
-      if ("response" in validated) return validated.response;
+      // R2: decisions are not persisted or enforced yet — fail closed instead of fake approve.
       await writeAudit({
         at: new Date().toISOString(),
         route: path,
         action: "governance_approval",
         actor: auth.subject,
         role: auth.role,
-        result: "success",
-        // The decision is validated but not persisted or enforced anywhere yet (see meta.status "stubbed").
-        details: { stubbed: true },
+        result: "failed",
+        details: { not_implemented: true },
         traceId
       }, env);
-      return ok(
-        {
-          approved: validated.value.decision === "approve",
-          route: path,
-          decision_id: crypto.randomUUID(),
-          request_id: validated.value.requestId
-        },
-        { phase: "workers-contract", status: "stubbed" },
-        traceId
-      );
+      return handleNotImplemented(path, traceId);
     }
 
     if (method === "POST" && path === "/v1/flow/dispatch") {

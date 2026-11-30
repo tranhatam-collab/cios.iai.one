@@ -74,6 +74,42 @@ describe("Workers R1 contract", () => {
 
     const me = await call(env, "GET", "/v1/auth/me", { token });
     expect(me.status).toBe(200);
+
+    // C3-04: sales_rep maps to observer — no write on shared demo workspace.
+    const ingest = await call(env, "POST", "/v1/events/ingest", {
+      token,
+      headers: { "Idempotency-Key": `r1-${crypto.randomUUID()}` },
+      body: {
+        source: "r1",
+        event_type: "system.test",
+        occurred_at: new Date().toISOString(),
+        payload: { ok: true },
+        entity_refs: []
+      }
+    });
+    expect(ingest.status).toBe(403);
+  });
+
+  it("C3-05: simulations and governance approvals return 501 not fake success", async () => {
+    const env = makeEnv();
+    const sim = await call(env, "POST", "/v1/simulations/run", {
+      token: await tokenFor("operator"),
+      body: {
+        scenario_name: "x",
+        base_state_ref: "s",
+        input_parameters: {},
+        time_horizon: "1d"
+      }
+    });
+    expect(sim.status).toBe(501);
+    expect((sim.json.error as { code: string }).code).toBe("NOT_IMPLEMENTED");
+
+    const approval = await call(env, "POST", "/v1/governance/approvals", {
+      token: await tokenFor("governor"),
+      body: { request_id: "req_1", decision: "approve", reason: "test" }
+    });
+    expect(approval.status).toBe(501);
+    expect((approval.json.error as { code: string }).code).toBe("NOT_IMPLEMENTED");
   });
 
   it("E2: wrong password returns 401", async () => {
@@ -291,16 +327,14 @@ describe("Workers R1 contract", () => {
     const register = await call(env, "POST", "/v1/auth/register", { body: { email, password: padding } });
     expect(register.status).toBe(413);
 
-    await call(env, "POST", "/v1/auth/register", { body: { email, password: "password123" } });
-    const session = await call(env, "POST", "/v1/auth/session", { body: { email, password: "password123" } });
-    const token = (session.json.data as { token: string }).token;
     const ingest = await call(env, "POST", "/v1/events/ingest", {
-      token,
+      token: await tokenFor("operator"),
       headers: { "idempotency-key": `r1-big-${crypto.randomUUID()}` },
       body: { source: "r1", event_type: "system.big", occurred_at: "2026-04-03T00:00:00.000Z", payload: { padding }, entity_refs: [] }
     });
     expect(ingest.status).toBe(413);
 
+    await call(env, "POST", "/v1/auth/register", { body: { email, password: "password123" } });
     const small = await call(env, "POST", "/v1/auth/session", { body: { email, password: "password123" } });
     expect(small.status).toBe(200);
   });

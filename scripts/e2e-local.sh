@@ -240,18 +240,18 @@ req GET /v1/flow/logs "" "${GOVERNOR}"; expect_code "flow logs" 200
 [ "$(jval "b.data.filter(x => x.flow_run_id === '${RUN_ID}').map(x => x.status).sort().join(',')")" = "accepted,success" ] \
   && ok "flow logs hold accepted + success for the run" || bad "flow logs hold accepted + success for the run" "$(jval "b.data.filter(x => x.flow_run_id === '${RUN_ID}')")"
 
-section "stubbed endpoints and audit lineage"
+section "deferred stubs fail closed (501)"
 req POST /v1/simulations/run '{"scenario_name":"e2e","base_state_ref":"state_1","input_parameters":{"a":1},"time_horizon":"7d"}' "${OPERATOR}"
-expect_code "simulation run" 200
-expect_json "simulation run is flagged as stubbed" 'b.meta.status' stubbed
+expect_code "simulation run is not implemented" 501
+expect_json "simulation run returns NOT_IMPLEMENTED" 'b.error.code' NOT_IMPLEMENTED
 req POST /v1/governance/approvals '{"request_id":"req_e2e","decision":"approve","reason":"e2e"}' "${GOVERNOR}"
-expect_code "governance approval" 200
-expect_json "governance approval is flagged as stubbed" 'b.meta.status' stubbed
+expect_code "governance approval is not implemented" 501
+expect_json "governance approval returns NOT_IMPLEMENTED" 'b.error.code' NOT_IMPLEMENTED
 req GET /v1/governance/audit "" "${GOVERNOR}"
-[ "$(jval "(() => { const r = b.data.filter(x => x.action === 'simulation_run'); return r.length > 0 && r.every(x => x.details && x.details.stubbed === true); })()")" = "true" ] \
-  && ok "audit rows of the stubbed simulation run say stubbed" || bad "audit rows of the stubbed simulation run say stubbed"
-[ "$(jval "(() => { const r = b.data.filter(x => x.action === 'governance_approval' && x.result === 'success'); return r.length > 0 && r.every(x => x.details && x.details.stubbed === true); })()")" = "true" ] \
-  && ok "audit rows of the stubbed governance approval say stubbed" || bad "audit rows of the stubbed governance approval say stubbed"
+[ "$(jval "(() => { const r = b.data.filter(x => x.action === 'simulation_run'); return r.length > 0 && r.every(x => x.result === 'failed' && x.details && x.details.not_implemented === true); })()")" = "true" ] \
+  && ok "audit rows of failed simulation run say not_implemented" || bad "audit rows of failed simulation run say not_implemented"
+[ "$(jval "(() => { const r = b.data.filter(x => x.action === 'governance_approval' && x.details && x.details.not_implemented === true); return r.length > 0 && r.every(x => x.result === 'failed'); })()")" = "true" ] \
+  && ok "audit rows of failed governance approval say not_implemented" || bad "audit rows of failed governance approval say not_implemented"
 req POST /v1/data/query '{"dimensions":["event_type"],"metrics":["count"],"time_slice":"day","limit":10}' "${OPERATOR}"
 expect_code "data query" 200
 expect_json "data query is served from the local D1" 'b.meta.source' d1-query
@@ -279,7 +279,7 @@ for i in $(seq 1 14); do
 done
 note "open registration: ${REG_429} x 429 in 14 rapid registrations from one client"
 req POST /v1/events/ingest "${INGEST}" "${TOKEN}" -H "Idempotency-Key: e2e-open-$(rand)"
-note "a self-registered account can POST /v1/events/ingest: HTTP ${RES_CODE} (200 means open registration grants write access to the shared demo workspace)"
+expect_code "self-registered sales_rep cannot write events on shared demo (maps to observer)" 403
 
 section "CORS"
 cors_origin() { req OPTIONS /v1/meta "" "" -H "Origin: $1" -H "Access-Control-Request-Method: GET"; hdr access-control-allow-origin; }
