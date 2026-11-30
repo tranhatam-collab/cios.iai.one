@@ -2,14 +2,14 @@
 
 **Surface:** `cios.iai.one`  
 **Role:** Enterprise intelligence product  
-**Updated:** 2026-11-30  
-**Verdict:** R1 **Founder GO** (2026-11-06, baseline `1ce53dd`; merge `main@af33c10`, tree trùng) — **đã deploy 2026-11-12T13:08Z** (re-run run 42222397302 attempt 4 sau khi token Cloudflare của CI được đặt lại); production vẫn chạy `main@af33c10` trên Workers+Pages (account `f3f9…`; LICH30 resume 2026-11-30T19:18–19:20Z xác nhận lại); ecosystem handoff `*.iai.one` vẫn chưa GO toàn hệ. **Không self-GO / không deploy / không đụng secrets / không DEPOSIT** trong vòng LICH30.
+**Updated:** 2026-12-01  
+**Verdict:** R1 **LIVE** baseline `main@2c743d4` (merge [PR #5](https://github.com/tranhatam-collab/cios.iai.one/pull/5) dưới GO go-live plan 2026-12-01) — Workers+Pages account `f3f9…`; CD run [46495481891](https://github.com/tranhatam-collab/cios.iai.one/actions/runs/46495481891) success sau Environment `production` approval. Ecosystem `*.iai.one` vẫn chưa GO toàn hệ. R2 ngoài scope.
 
-**Baseline đang chạy production:** `main@af33c10` (merge [PR #4](https://github.com/tranhatam-collab/cios.iai.one/pull/4); tree `8b51a7ac…` trùng `1ce53dd`) — CI/CD run [42222397302](https://github.com/tranhatam-collab/cios.iai.one/actions/runs/42222397302) attempt 4 (re-run failed jobs, 2026-11-12T13:08–13:09Z): Deploy Workers ✓, Deploy Pages ✓, Smoke Workers ✓, Smoke Pages ✓  
-**Worker active version:** `a755778b-318f-41af-b663-77829746af07` (100%) — deploy từ `af33c10` (`wrangler deployments status` 2026-11-12T13:14Z; CI `Current Version ID` 13:08:41Z; `/v1/meta` `release.commit` = `af33c10…`)  
-**Pages deployment:** `https://4492c13e.cios-iai-one-3ai.pages.dev` (`4492c13e-d7b6-4f27-8cf0-f00fc5c1411e`, Production, nhánh `main`, source `af33c10`) → `https://cios.iai.one` (`version.json` `commit` = `af33c10…`)  
-**Baseline trước (mục tiêu rollback; chưa diễn tập cho `af33c10`):** `main@c0b350f` — Worker `fd561a4d-f8c0-4756-9701-ccf94739b674` (ghi nhận trước đó; chưa kiểm lại còn trong lịch sử version), Pages `https://56a11a09.cios-iai-one-3ai.pages.dev` (còn trong danh sách deployment). `af33c10` là merge commit của [PR #4](https://github.com/tranhatam-collab/cios.iai.one/pull/4) (cha `c0b350f` + `1ce53dd`). Lần chạy đầu của run [42222397302](https://github.com/tranhatam-collab/cios.iai.one/actions/runs/42222397302) (2026-11-06T13:03–13:05Z) thất bại ở hai job deploy (`Authentication error [code: 10000]`, `Invalid access token [code: 9109]`; Pages HTTP 401) vì token CI không hợp lệ; đã khắc phục và re-run thành công 2026-11-12 (xem _CI / CD_).  
-_Checked 2026-11-12T13:09–13:14Z (chỉ đọc): `/v1/meta` `release.commit` = `af33c10c25263942a2249c6556c14b6b615031c9`; `version.json` `commit` cùng giá trị, `generatedAt` 2026-11-12T13:08:32Z; Worker `wrangler deployments status` = `a755778b` 100%; `pages deployment list` = `4492c13e` Production (source `af33c10`) mới nhất; `smoke:workers:readonly` và `smoke:pages` exit 0. Kiểm lại 2026-11-18T13:09Z (chỉ đọc): `/v1/meta` `release.commit` và `version.json` `commit` vẫn `af33c10…`, chưa có deploy mới. **LICH30 resume 2026-11-30T19:18–19:20Z (chỉ đọc + local):** `/v1/meta` `release.commit` = `af33c10…`; `version.json` `commit` = `af33c10…` (`generatedAt` 2026-11-12T13:08:32Z); health 200; `/v1/auth/me` không JWT → 401; `POST /v1/auth/session {}` → 400; CORS: `cios.iai.one` có `allow-origin`, `evil.example` và `cios-iai-one.pages.dev` **không** có; `smoke:workers:readonly` + `smoke:pages` exit 0 với `EXPECTED_COMMIT=af33c10…`. Live còn lỗ JWT rác: `Authorization: Bearer bogus.token.value` → **HTTP 500** `error code: 1101` (không CORS) — đã vá trên PR #5 (D7) nhưng **chưa deploy**. Stack cũ `93112cc…` vẫn public (Worker `tranhatam66` health 200, Pages `cios-iai-one.pages.dev` 200). ID đổi sau mỗi deploy hoặc `wrangler secret put`; nguồn xác nhận build đang chạy là post-deploy smoke (`/v1/meta` `release.commit`, `version.json` `commit`)._
+**Baseline đang chạy production:** `main@2c743d4` — CI/CD [46495481891](https://github.com/tranhatam-collab/cios.iai.one/actions/runs/46495481891): build-test ✓, E2E ✓, Deploy Workers ✓, Deploy Pages ✓, Smoke Workers ✓, Smoke Pages ✓  
+**Worker active version:** `b0dc1a1a-e7ac-4415-97c3-b356b59c820d` — deploy từ `2c743d4` (CI 2026-11-30T19:39:37Z; `/v1/meta` `release.commit` = `2c743d4…`)  
+**Pages deployment:** `https://57368d59.cios-iai-one-3ai.pages.dev` → `https://cios.iai.one` (`version.json` `commit` = `2c743d4…`, `generatedAt` 2026-11-30T19:39:29Z)  
+**Baseline trước (rollback anchor):** `main@af33c10` — Worker `a755778b-318f-41af-b663-77829746af07`, Pages `https://4492c13e.cios-iai-one-3ai.pages.dev`  
+_Checked 2026-11-30T19:40:33Z (chỉ đọc): `/v1/meta` commit = `2c743d44ebe20acf2ec157c3a46d16eb6b57ffdb`; `version.json` cùng commit; health 200; product GETs 401 unauth; CORS allow `cios.iai.one`, deny `cios-iai-one.pages.dev` + `evil.example`; homepage brand OK / no Day 7; `/app/` 200. Stack `93112cc` CIOS đã xóa (Worker 1042/404, Pages 1016/530)._
 
 ## Founder decisions
 
@@ -19,7 +19,8 @@ _Checked 2026-11-12T13:09–13:14Z (chỉ đọc): `/v1/meta` `release.commit` =
 | 2026-10-27 | Cloudflare account production = `f3f9e76222dcb488d5e303e29e8ba192` | Account sở hữu domain `cios.iai.one`; CI deploy jobs từ chối account khác. |
 | 2026-10-27 | Duyệt D1 restore drill (export → import D1 tạm) và dọn dẹp sau báo cáo | Không ghi vào DB production; kết quả ở _Ops evidence_. |
 | 2026-10-28 | Duyệt các mục ops còn mở: restore cutover drill, rollback drill, kiểm alerts, dọn stack `93112cc…` | Drill chạy trên tài nguyên cách ly hoặc version giống hệt production; xóa dữ liệu stack cũ do Founder thực hiện (xem _Open_). |
-| 2026-11-06 | **GO** baseline `1ce53dd` (R1 surface, không gồm R2) | Founder xác nhận trong chat ("go -all", rồi "GO, merge PR #4") sau audit độc lập. Ruleset `phase0-protect-default` (bắt buộc PR, `bypass_actors` rỗng) chặn push thẳng, nên phát hành qua [PR #4](https://github.com/tranhatam-collab/cios.iai.one/pull/4): merge commit `af33c10` (cha `c0b350f` + `1ce53dd`; tree `8b51a7ac…` trùng `1ce53dd`); SHA dự kiến deploy là `af33c10`. Merge vào `main` = deploy production, nhưng lần deploy đầu (run 42222397302, 2026-11-06T13:04Z) **thất bại** vì token Cloudflare của CI không hợp lệ; production vẫn chạy `c0b350f` (kiểm 13:07Z). Đã re-run failed jobs trên cùng commit (cùng GO) sau khi secret CI được đặt lại: **thành công 2026-11-12T13:08–13:09Z** (attempt 4). Rủi ro còn mở: alerts chưa kiểm (BLOCKED), stack `93112cc…` còn public (xem _Open_). |
+| 2026-11-06 | **GO** baseline `1ce53dd` (R1 surface, không gồm R2) | Founder xác nhận trong chat ("go -all", rồi "GO, merge PR #4") sau audit độc lập. Merge [PR #4](https://github.com/tranhatam-collab/cios.iai.one/pull/4) → `af33c10`; deploy thành công 2026-11-12 (run 42222397302 attempt 4). |
+| 2026-12-01 | **GO** baseline PR #5 / `2c743d4` (go-live ops + E2E gate; không R2) | Implement kế hoạch go-live: Environment `production`, xóa stack `93112cc`, Workers alert, merge [PR #5](https://github.com/tranhatam-collab/cios.iai.one/pull/5), approve deploy, CD [46495481891](https://github.com/tranhatam-collab/cios.iai.one/actions/runs/46495481891) success. |
 
 ## Canonical API
 
@@ -97,11 +98,13 @@ GitHub Actions: `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` + `SMOKE_WORKER
 - [x] Dọn stack CIOS cũ `93112cc…` — Worker + Pages + D1 `5ccf0c5b…` đã DELETE 2026-11-30; backup SQL giữ local
 - [x] **Chặn CI** (billing) đã gỡ 2026-11-12
 - [x] **Chặn deploy** (CF token) đã gỡ 2026-11-12; Durable API token trên Actions
-- [ ] **Dev loop / PR #5 (LICH30):** local vitest 51/51, e2e:local 106/106; CI xanh trên head trước; go-live thêm `environment: production` trên deploy jobs. Merge dưới GO plan 2026-12-01 → deploy chờ Environment reviewer
-- [ ] Quyết chính sách (C3-04, C3-05): register `operator` + stub simulations/approvals `approved:true` — backlog R2 / product (không thi công go-live này)
+- [x] **Dev loop / PR #5** — merged `2c743d4` 2026-11-30; CD xanh; live commit khớp; Environment approval đã dùng
+- [ ] Quyết chính sách (C3-04, C3-05): register `operator` + stub simulations/approvals `approved:true` — backlog R2 / product
 - [ ] Gate local có thể đỏ khi máy có Postgres (C3-02); CI GitHub không bị ảnh hưởng
-- [x] Cổng GO deploy: GitHub Environment `production` + required reviewer + branch `main`; `paths-ignore` `**/*.md`/`docs/**` trên push (trong PR #5). Ruleset vẫn 0 approval (tránh tự khóa self-merge); Dependabot #2/#3 **đã đóng** 2026-11-30
-- [ ] Dependency alerts trên `main` (STATUS ghi 63 lúc 2026-11-06) — theo dõi sau merge PR #5 / Dependabot mới; API alerts 403 với token agent
-- [x] Dọn iCloud `* 2` duplicates trong checkout (2026-11-30); runbook health URL đã trỏ `cios-workers-api.tranhatam.workers.dev`
+- [x] Cổng GO deploy: GitHub Environment `production` + required reviewer + branch `main`; `paths-ignore` docs; Dependabot #2/#3 đã đóng
+- [ ] Dependency alerts trên `main` (~64 theo GitHub remote notice 2026-11-30) — theo dõi Dependabot mới; API alerts 403 với token agent
+- [x] Dọn iCloud `* 2` duplicates; runbook health URL production
 - [ ] Verify AIAgent với `AIAGENT_API_KEY` (R2 backlog)
 - [ ] Stripe / Google OAuth / SSE (R2 backlog)
+- [ ] Pages `pages_event_alert` filter enum (dashboard) + probe email policy test
+- [ ] Rate-limit multi-isolate (KV/DO) — R2/debt
