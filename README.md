@@ -22,7 +22,7 @@ Enterprise intelligence product under the IAI ecosystem. Canonical API is Cloudf
 | AIAgent | `api.aiagent.iai.one` | R2 backlog |
 
 **Không dùng:** `cios-api.fly.dev` (DNS dead), Fly Fastify cho R1.  
-**Verdict:** xem `STATUS.md` — R1 Founder GO 2026-10-27 tại `main@c0b350f`; handoff toàn hệ `*.iai.one` vẫn tách riêng.
+**Verdict:** xem `STATUS.md` — live tip `main@bc94749`; GO gần nhất PR #5/`2c743d4`; handoff toàn hệ `*.iai.one` vẫn tách riêng.
 
 ---
 
@@ -37,7 +37,7 @@ cd services/api && npm ci && npm run typecheck
 
 ## Deploy + smoke
 
-- Production deploy chỉ từ `main` qua CI (push `main` = deploy). Mỗi baseline mới cần Founder GO trước khi push (R1: GO 2026-10-27 @ `c0b350f`; xem `STATUS.md`)
+- Production deploy chỉ từ `main` qua CI (merge PR = deploy; Environment `production`). Mỗi baseline mới cần Founder GO trước khi merge (xem `STATUS.md` cho tip live + GO gần nhất)
 - `npm run smoke:workers:readonly` và `npm run smoke:pages` (read-only); đặt `EXPECTED_COMMIT=<sha>` để kiểm edge đang chạy đúng build
 - `npm run e2e:local`: E2E đầy đủ trên Worker thật (`wrangler dev` chế độ local) với D1 cục bộ, không chạm Cloudflare/production; cũng là một cổng của CI (`e2e-local`) trước khi deploy
 - Workflow `Credential health` (hằng tuần, chỉ GET) kiểm token Cloudflare của CI còn hợp lệ trước khi cần deploy
