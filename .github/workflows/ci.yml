@@ -94,6 +94,7 @@ jobs:
         run: bash scripts/e2e-local.sh
 
   # Production deploys only from main; dev and pull requests stop at build-test and e2e-local.
+  # Environment `production` requires a reviewer before Workers/Pages deploy (Dependabot-safe gate).
   deploy-workers:
     name: Deploy Cloudflare Workers API
     needs: [build-test, e2e-local]
@@ -101,6 +102,7 @@ jobs:
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: production
     permissions:
       contents: read
     steps:
@@ -141,6 +143,7 @@ jobs:
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: production
     permissions:
       contents: read
       deployments: write
